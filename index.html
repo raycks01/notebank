@@ -67,7 +67,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
   <input id="q" type="search" placeholder="Search templates" aria-label="Search templates">
   <button class="new" id="newBtn">+ New template</button>
   <ul id="list"></ul>
-  <p class="note">Starter templates are examples — adapt them to your service's guidelines. Your own templates are marked “Mine”.</p>
+  <p class="note">Starter templates are examples — adapt them to your service's guidelines.</p>
 </section>
 
 <style>
@@ -99,7 +99,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-tem
   </div>
   <div id="confirm" role="alertdialog" aria-label="Confirm delete"><span>Delete this template for good?</span><button id="yesDel" class="danger">Delete</button><button id="noDel">Keep</button></div>
   <textarea id="body" aria-label="Template text" spellcheck="true"></textarea>
-  <p class="note">Tip: “___” marks a blank to fill in. Editing a starter template saves it as your own copy.</p>
+  <p class="note">Tip: “___” marks a blank to fill in. Press Save (or Ctrl/Cmd+S) to keep your changes.</p>
 </section>
 </main>
 
@@ -421,14 +421,32 @@ WITHHELD — GP to review restarting
 Prescription: ___ days supplied / sent to community pharmacy
 Special Authority / Pharmac funding note: ___`}
 ];
+// ---- Shared online database (Supabase). Fill these two in to go online. ----
+// The "publishable/anon" key is designed to sit in a public web page. NEVER put the service_role / secret key here.
+const SUPA_URL='';
+const SUPA_KEY='';
+// ---------------------------------------------------------------------------
 const LK='notebank-own-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let own={},cat='all',sel=null,store=null,saveTimer;
+const online=!!(SUPA_URL&&SUPA_KEY);
+let rows=[],cat='all',sel=null,dirty=false,msgT,ok=false;
 
-function all(){return [...Object.values(own).sort((a,b)=>(b.t||0)-(a.t||0)),...B]}
-function find(id){return own[id]||B.find(t=>t.id===id)}
-function status(m){$('#status').textContent=m;clearTimeout(saveTimer);saveTimer=setTimeout(()=>$('#status').textContent='',3000)}
+const api=(path,opt={})=>fetch(SUPA_URL.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json',...(opt.headers||{})}}).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===204?null:r.text().then(t=>t?JSON.parse(t):null)});
+
+const local={
+  load(){try{const own=JSON.parse(localStorage.getItem(LK)||'{}')||{};return [...Object.values(own),...B.filter(b=>!own[b.id])]}catch(e){return B.slice()}},
+  save(list){try{localStorage.setItem(LK,JSON.stringify(Object.fromEntries(list.map(t=>[t.id,t]))))}catch(e){}}
+};
+const db={
+  load:()=>api('templates?select=*&order=title.asc'),
+  save:t=>api('templates',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:t.id,title:t.title,cat:t.cat,body:t.body,updated_at:new Date().toISOString()})}),
+  del:id=>api('templates?id=eq.'+encodeURIComponent(id),{method:'DELETE'})
+};
+
+const find=id=>rows.find(t=>t.id===id);
+function status(m){$('#status').textContent=m;clearTimeout(msgT);msgT=setTimeout(()=>$('#status').textContent='',3500)}
+function mode(m){$('#saveMode').textContent=m}
 
 function renderCats(){
   $('#cats').innerHTML=[['all','All'],...CATS].map(([k,v])=>`<button data-c="${k}" aria-pressed="${k===cat}">${v}</button>`).join('');
@@ -436,77 +454,68 @@ function renderCats(){
 }
 function renderList(){
   const q=$('#q').value.trim().toLowerCase();
-  const items=all().filter(t=>(cat==='all'||t.cat===cat)&&(!q||(t.title+' '+t.body).toLowerCase().includes(q)));
+  const order=Object.fromEntries(CATS.map(([k],i)=>[k,i]));
+  const items=rows.filter(t=>(cat==='all'||t.cat===cat)&&(!q||(t.title+' '+t.body).toLowerCase().includes(q)))
+    .sort((a,b)=>(order[a.cat]??9)-(order[b.cat]??9)||a.title.localeCompare(b.title));
   const lab=Object.fromEntries(CATS);
-  $('#list').innerHTML=items.length?items.map(t=>`<li><button data-id="${esc(t.id)}" aria-current="${t.id===sel}"><b>${esc(t.title)}${own[t.id]?'<span class="tag">Mine</span>':''}</b><small>${esc(lab[t.cat]||'Other')}</small></button></li>`).join(''):'<li class="note">No templates match.</li>';
+  $('#list').innerHTML=items.length?items.map(t=>`<li><button data-id="${esc(t.id)}" aria-current="${t.id===sel}"><b>${esc(t.title)}</b><small>${esc(lab[t.cat]||'Other')}</small></button></li>`).join(''):'<li class="note">No templates match.</li>';
 }
 function open(id){
-  const t=find(id);if(!t)return;sel=id;
+  const t=find(id)||rows[0];
+  if(!t){sel=null;$('#title').value='';$('#body').value='';renderList();return}
+  sel=t.id;dirty=false;
   $('#title').value=t.title;$('#cat').value=t.cat;$('#body').value=t.body;
-  const mine=!!own[id];
-  $('#saveBtn').textContent=mine?'Save':'Save as my copy';
-  $('#delBtn').style.display=mine?'':'none';
   $('#confirm').classList.remove('show');
   renderList();
 }
 function cur(){return{title:$('#title').value.trim()||'Untitled template',cat:$('#cat').value,body:$('#body').value}}
-async function put(t){
-  own[t.id]=t;
-  try{ if(store)await store.save(t); else localStorage.setItem(LK,JSON.stringify(own)); status('Saved') }
-  catch(e){status('Could not save — try again')}
+const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+async function save(t){
+  const i=rows.findIndex(r=>r.id===t.id);if(i<0)rows.push(t);else rows[i]=t;
+  dirty=false;renderList();
+  if(!online){local.save(rows);status('Saved in this browser');return}
+  try{await db.save(t);status('Saved — everyone can see it')}catch(e){status('Could not save — check your connection and try again');dirty=true}
 }
 async function remove(id){
-  delete own[id];
-  try{ if(store)await store.del(id); else localStorage.setItem(LK,JSON.stringify(own)) }catch(e){status('Could not delete')}
+  rows=rows.filter(r=>r.id!==id);
+  if(!online){local.save(rows);return}
+  try{await db.del(id)}catch(e){status('Could not delete — try again');refresh()}
 }
-const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function refresh(){
+  if(!online)return;
+  try{
+    const data=await db.load();ok=true;
+    rows=data||[];mode('Shared online — changes are visible to everyone');
+    if(!dirty){if(sel&&find(sel))open(sel);else open(rows[0]?.id)}else renderList();
+  }catch(e){
+    if(!ok){rows=B.slice();open(rows[0].id)}
+    mode('Can’t reach the online database — showing starter templates');
+  }
+}
 
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderCats();$('#cat').value=find(sel)?.cat||'admission';renderList()});
 $('#q').addEventListener('input',renderList);
-$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.id)});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(dirty&&!window.__ok){status('You have unsaved changes — Save first, or click again to discard');window.__ok=true;setTimeout(()=>window.__ok=false,4000);return}window.__ok=false;open(b.dataset.id)});
+['#title','#body','#cat'].forEach(s=>$(s).addEventListener('input',()=>dirty=true));
 $('#copyBtn').addEventListener('click',async()=>{
   const txt=$('#body').value;
   try{await navigator.clipboard.writeText(txt);status('Copied — paste into your notes')}
   catch(e){$('#body').focus();$('#body').select();try{document.execCommand('copy');status('Copied')}catch(_){status('Text selected — press Ctrl/Cmd+C')}}
 });
-$('#saveBtn').addEventListener('click',async()=>{
-  const c=cur();
-  if(own[sel]){await put({...own[sel],...c,t:Date.now()})}
-  else{const id=newId();await put({id,...c,title:c.title.replace(/ \(my copy\)$/,'')+' (my copy)',t:Date.now()});open(id)}
-  renderList();
-});
-$('#dupBtn').addEventListener('click',async()=>{const id=newId();await put({id,...cur(),title:cur().title+' (copy)',t:Date.now()});open(id)});
-$('#newBtn').addEventListener('click',async()=>{const id=newId();await put({id,title:'New template',cat:cat==='all'?'other':cat,body:'',t:Date.now()});open(id);$('#title').focus();$('#title').select()});
+$('#saveBtn').addEventListener('click',()=>{if(!sel)return;save({id:sel,...cur()})});
+$('#dupBtn').addEventListener('click',async()=>{const id=newId();await save({id,...cur(),title:cur().title+' (copy)'});open(id)});
+$('#newBtn').addEventListener('click',async()=>{const id=newId();await save({id,title:'New template',cat:cat==='all'?'other':cat,body:''});open(id);$('#title').focus();$('#title').select()});
 $('#delBtn').addEventListener('click',()=>$('#confirm').classList.add('show'));
 $('#noDel').addEventListener('click',()=>$('#confirm').classList.remove('show'));
-$('#yesDel').addEventListener('click',async()=>{await remove(sel);open(B[0].id);status('Deleted')});
+$('#yesDel').addEventListener('click',async()=>{const id=sel;dirty=false;await remove(id);open(rows[0]?.id);status('Deleted')});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();$('#saveBtn').click()}});
+window.addEventListener('focus',()=>{if(!dirty)refresh()});
+setInterval(()=>{if(!dirty&&document.visibilityState==='visible')refresh()},30000);
 
-try{own=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){own={}}
-renderCats();open(B[0].id);
-$('#saveMode').textContent='Saving in this browser only';
-
-(async()=>{
-  try{
-    if(!window.claude?.use)return;
-    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-    if(!db||!user)return;
-    const uid=await user.id();if(!uid)return;
-    const path='data/users/'+uid;
-    let first=true;
-    const timer=setTimeout(()=>{if(first)$('#saveMode').textContent='Saving in this browser only (account storage not responding)'},10000);
-    db.collection(path).onSnapshot(s=>{
-      if(s.metadata&&s.metadata.fromCache&&!s.docs.length&&first)return;
-      first=false;clearTimeout(timer);
-      store={save:t=>db.doc(path+'/'+t.id).set(t),del:id=>db.doc(path+'/'+id).delete()};
-      const n={};s.docs.forEach(d=>{const x={...d.data()};n[d.id]={...x,id:d.id}});own=n;
-      $('#saveMode').textContent='Your templates are saved privately to your account';
-      renderList();
-      if(sel&&!find(sel))open(B[0].id);
-      else if(own[sel]&&document.activeElement!==$('#body')&&document.activeElement!==$('#title'))open(sel);
-    },()=>{clearTimeout(timer)});
-  }catch(e){}
-})();
+renderCats();
+if(online){mode('Connecting to the shared database…');rows=[];refresh()}
+else{rows=local.load();open(rows[0]?.id);mode('Saving in this browser only')}
 }
 </script>
 </body>
