@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ward notes template bank</title>
+<meta name="claude:search" content="A template library for junior doctors that stores admission notes, ward round notes and discharge summaries. Pick a template, edit it, and copy it to paste into the clinical record. Users can add, duplicate and delete their own templates, which are saved to their account. A clean two-pane clinical tool with a deep blue header and category filters.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f8,#0b0d12);--panel:light-dark(#fff,#14171f);--ink:light-dark(#0f1115,#eceef3);--mute:light-dark(#6b7180,#9097a6);--line:light-dark(#e6e8ee,#252a36);--band:light-dark(#1f4fd8,#5b82ff);--bandink:#fff;--acc:light-dark(#c2185b,#ff6b9a);--accs:light-dark(#fdeef4,#2a1520);--sel:light-dark(#eef2ff,#1b2238);--sh:light-dark(0 1px 2px rgb(16 24 40/.04),0 0 #0000),0 8px 24px light-dark(rgb(16 24 40/.06),rgb(0 0 0/.3))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Geist",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;transition:background .15s,border-color .15s,transform .1s}
+button:hover{border-color:light-dark(#c9cdd8,#3a4152)}button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--band);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:36px 16px 8px}
+header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,46px)}
+header h1 span{color:var(--band)}
+header p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+#saveMode{font-size:13px;color:var(--mute);padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.warn{max-width:1240px;margin:16px auto 0;padding:0 16px}
+.warn div{display:flex;gap:10px;align-items:center;background:var(--accs);color:var(--acc);font-weight:500;padding:10px 14px;border-radius:12px;font-size:14px}
+.warn svg{flex:none}
+</style>
+<header><div class="in">
+  <div><h1>Ward notes <span>template bank</span></h1>
+  <p>Admission notes, ward round notes and discharge summaries. Pick one, tweak it, copy it into the record.</p></div>
+  <div id="saveMode">Loading your templates…</div>
+</div></header>
+<div class="warn" role="note"><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Templates only. Never type patient names, NHI numbers or other identifying details here — fill those in your clinical system after pasting.</div></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:12px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);align-self:start}
+.cats{background:var(--bg);padding:4px;border-radius:12px;gap:2px}
+.cats button{flex:1 1 auto;min-height:38px;padding:0 10px;font-size:14px;border:0;background:transparent;color:var(--mute)}
+.cats button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+#q{width:100%;min-height:44px;padding:0 12px 0 38px;border:1px solid var(--line);border-radius:10px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a90a0' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 12px 50% no-repeat;font-size:16px}
+#list{list-style:none;margin:0 -4px;padding:0 4px;display:flex;flex-direction:column;gap:2px;max-height:62vh;overflow:auto}
+#list button{width:100%;text-align:left;display:block;padding:10px 12px;min-height:56px;border-color:transparent;background:transparent}
+#list button:hover{background:var(--bg)}
+#list button[aria-current=true]{background:var(--sel);border-color:transparent}
+#list button[aria-current=true] b{color:var(--band)}
+#list b{display:block;font-weight:600}
+#list small{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sel);color:var(--band);margin-left:6px;font-weight:600;vertical-align:1px}
+.new{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.new:hover{filter:brightness(1.08)}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+<main>
+<section class="side" aria-label="Templates">
+  <div class="cats" id="cats"></div>
+  <input id="q" type="search" placeholder="Search templates" aria-label="Search templates">
+  <button class="new" id="newBtn">+ New template</button>
+  <ul id="list"></ul>
+  <p class="note">Starter templates are examples — adapt them to your service's guidelines.</p>
+</section>
+
+<style>
+.ed{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#title{flex:1 1 260px;min-height:48px;font:700 24px/1.1 "Geist",sans-serif;letter-spacing:-.02em;border:1px solid transparent;border-radius:10px;padding:0 10px;margin-left:-10px;background:transparent}
+#title:hover{border-color:var(--line)}
+#cat{min-height:40px;border:1px solid var(--line);border-radius:999px;padding:0 12px;background:var(--bg);font-size:15px}
+#body{width:100%;min-height:60vh;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);font:14.5px/1.65 "Geist Mono",ui-monospace,monospace;tab-size:2}
+#body:focus{background:var(--panel)}
+.copy{background:var(--band);color:var(--bandink);border-color:var(--band);padding:0 20px;font-weight:600}
+.copy:hover{filter:brightness(1.08)}
+#status{font-size:14px;color:var(--mute);margin-left:auto}
+.danger{color:var(--acc)}
+#confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:8px;background:var(--accs)}
+#confirm.show{display:flex}
+</style>
+<section class="ed" aria-label="Template editor">
+  <div class="row">
+    <input id="title" aria-label="Template name">
+    <select id="cat" aria-label="Category"></select>
+  </div>
+  <div class="row">
+    <button class="copy" id="copyBtn">Copy to clipboard</button>
+    <button id="saveBtn">Save</button>
+    <button id="dupBtn">Duplicate</button>
+    <button id="delBtn" class="danger">Delete</button>
+    <span id="status" aria-live="polite"></span>
+  </div>
+  <div id="confirm" role="alertdialog" aria-label="Confirm delete"><span>Delete this template for good?</span><button id="yesDel" class="danger">Delete</button><button id="noDel">Keep</button></div>
+  <textarea id="body" aria-label="Template text" spellcheck="true"></textarea>
+  <p class="note">Tip: “___” marks a blank to fill in. Press Save (or Ctrl/Cmd+S) to keep your changes.</p>
+</section>
+</main>
+
+<script>
+{
+const CATS=[['admission','Admission'],['ward','Ward round'],['discharge','Discharge'],['other','Other']];
+const B=[
+{id:'b-adm-gen',cat:'admission',title:'General medical admission',body:`ADMISSION NOTE — General Medicine
+Date/time: ___   Clerked by: ___ (PGY_)   Discussed with: ___ (Reg/SMO)
+Referral source: ED / GP / Clinic / Transfer
+
+PRESENTING COMPLAINT
+___
+
+HISTORY OF PRESENTING COMPLAINT
+- Onset / duration: ___
+- Character / severity / progression: ___
+- Associated symptoms: ___
+- Relevant negatives: ___
+- Treatment so far (incl. ED / ambulance): ___
+
+SYSTEMS REVIEW
+CVS ___ | Resp ___ | GI ___ | GU ___ | Neuro ___ | MSK/Skin ___
+
+PAST MEDICAL HISTORY
+1. ___
+
+PAST SURGICAL HISTORY
+___
+
+MEDICATIONS (reconciled with: patient / GP list / community pharmacy / ___)
+- ___
+
+ALLERGIES / ADRs: ___ (reaction: ___)
+
+SOCIAL HISTORY
+Lives ___ with ___. Stairs: ___
+Mobility: ___ (aids: ___). ADLs: independent / assisted (___)
+Supports / services: ___
+Smoking: ___  Alcohol: ___ std drinks/wk  Other substances: ___
+Occupation: ___  Driving: ___
+
+FAMILY HISTORY
+___
+
+COLLATERAL HISTORY (from ___)
+___
+
+EXAMINATION
+Obs: HR ___ BP ___/___ RR ___ SpO2 ___% on ___ T ___ EWS ___ GCS ___ BGL ___
+General: ___
+CVS: ___
+Resp: ___
+Abdo: ___
+Neuro: ___
+Other: ___
+
+INVESTIGATIONS
+Bloods: Hb ___ WCC ___ Plt ___ | Na ___ K ___ Cr ___ (eGFR ___) | CRP ___ | LFTs ___ | Other ___
+VBG/ABG: ___
+ECG: ___
+Imaging: ___
+Micro: ___
+
+IMPRESSION
+___-year-old with ___ presenting with ___.
+Working diagnosis: ___
+Differentials: ___
+
+PLAN
+1. ___
+2. ___
+3. ___
+Medications: charted ___ / withheld ___
+VTE prophylaxis: ___
+Fluids / diet: ___
+Obs / monitoring: ___ (escalation per EWS)
+Resuscitation status / treatment ceiling: ___ (discussed with ___)
+Estimated discharge date: ___   Barriers to discharge: ___`},
+{id:'b-adm-older',cat:'admission',title:'Older adult / falls admission',body:`ADMISSION NOTE — Older adult / fall
+Date/time: ___   Clerked by: ___   Discussed with: ___
+
+PRESENTING COMPLAINT
+Fall / ___
+
+FALL HISTORY
+- Circumstances (time, activity, location): ___
+- Prodrome (dizziness, palpitations, chest pain, LOC): ___
+- Witnessed: Y / N   Long lie: Y / N (___ hrs)
+- Head strike: Y / N   Anticoagulated: Y / N
+- Injuries: ___
+- Previous falls (last 12 months): ___
+
+PAST MEDICAL HISTORY
+___
+
+MEDICATIONS (falls-risk meds flagged: sedatives, antihypertensives, diuretics, anticholinergics, opioids)
+___
+
+ALLERGIES: ___
+
+FUNCTIONAL BASELINE
+Clinical Frailty Scale: ___
+Mobility / aids: ___   Transfers: ___
+ADLs: ___   IADLs: ___
+Cognition baseline: ___ (collateral from ___)
+Lives: ___   Supports / home care: ___   Advance care plan / EPOA: ___
+
+EXAMINATION
+Obs: HR ___ BP lying ___/___ standing ___/___ (symptoms: ___) RR ___ SpO2 ___ T ___ GCS ___ BGL ___
+4AT: ___   Delirium: Y / N
+Injury survey: ___
+CVS / Resp / Abdo / Neuro: ___
+Gait (if safe): ___
+
+INVESTIGATIONS
+Bloods: FBC ___ U&E ___ CK ___ CRP ___ Ca/Mg/PO4 ___ Other ___
+ECG: ___   Imaging: ___
+
+IMPRESSION
+___
+
+PLAN
+1. Cause of fall: ___
+2. Injuries: ___
+3. Medication review / deprescribing: ___
+4. Delirium prevention: ___
+5. Physio / OT referral: ___
+6. Treatment ceiling / resus status: ___
+EDD: ___   Discharge destination: ___`},
+{id:'b-adm-surg',cat:'admission',title:'Acute surgical admission',body:`ADMISSION NOTE — Acute Surgery
+Date/time: ___   Clerked by: ___   Discussed with: ___ (Reg/SMO)
+
+PRESENTING COMPLAINT
+___
+
+HISTORY
+- Pain (SOCRATES): ___
+- N/V: ___  Bowels: ___ (last BO ___, flatus ___)
+- Urinary: ___   Fever / rigors: ___
+- Last oral intake: food ___ fluids ___
+- (If relevant) LMP / pregnancy possible: ___
+
+PMHx / PSHx: ___
+Anaesthetic history / family anaesthetic issues: ___
+MEDICATIONS (anticoagulants / antiplatelets flagged): ___
+ALLERGIES: ___
+SOCIAL: ___
+
+EXAMINATION
+Obs: HR ___ BP ___/___ RR ___ SpO2 ___ T ___ EWS ___
+Abdo: ___
+Hernial orifices: ___   PR (if indicated): ___
+Other: ___
+
+INVESTIGATIONS
+Bloods: FBC ___ U&E ___ LFT ___ Lipase ___ CRP ___ Lactate ___ Coags ___ G&H ___ bHCG ___
+Imaging: ___
+
+IMPRESSION
+___
+
+PLAN
+1. NBM from ___ / clear fluids
+2. IV access, fluids: ___
+3. Analgesia / antiemetic: ___
+4. Antibiotics: ___
+5. Imaging / further Ix: ___
+6. Theatre: booked Y / N — consent ___ , anaesthetic review ___, ASA ___
+7. VTE prophylaxis: ___
+8. Anticoagulant plan: ___
+Resus status: ___`},
+{id:'b-wr-soap',cat:'ward',title:'Daily ward round (SOAP)',body:`WARD ROUND — Day ___ of admission
+Date: ___   Consultant/Reg: ___   Scribe: ___
+
+S: ___ (overnight events, symptoms, pain, sleep, eating/drinking, bowels, mobility)
+
+O:
+Obs: HR ___ BP ___/___ RR ___ SpO2 ___% on ___ T ___ EWS ___
+Fluid balance: in ___ out ___   Weight: ___
+Exam: ___
+Bloods (trend): Hb ___ WCC ___ CRP ___ Na ___ K ___ Cr ___
+Results / imaging: ___
+Drug chart: ___ (antibiotic day ___/___, IV→oral?)
+Lines / drains / catheter: ___ (still needed?)
+
+A: ___
+
+P:
+1. ___
+2. ___
+3. ___
+Jobs: ___
+Escalation / resus status: ___
+EDD: ___   Discharge barriers: ___`},
+{id:'b-wr-post',cat:'ward',title:'Post-take ward round',body:`POST-TAKE WARD ROUND
+Date/time: ___   Consultant: ___   Team present: ___
+
+Summary: ___-year-old admitted with ___ on ___.
+Overnight: ___
+
+Consultant review:
+History additions: ___
+Examination: ___
+Results reviewed: ___
+
+DIAGNOSIS / PROBLEM LIST
+1. ___
+2. ___
+
+PLAN
+1. ___
+2. ___
+Medications: start ___ / stop ___ / change ___
+Investigations requested: ___
+Referrals: ___
+Allied health: physio / OT / dietitian / SW / pharmacist: ___
+Resuscitation status / treatment ceiling: ___ (discussed with patient/whānau: Y / N)
+EDD: ___`},
+{id:'b-wr-ah',cat:'ward',title:'After-hours / on-call review',body:`AFTER-HOURS REVIEW
+Date/time: ___   Reviewed by: ___   Called by: ___ (RN)
+Reason for call: ___ (EWS ___)
+
+Background: admitted ___ with ___. Resus status: ___
+
+Assessment:
+A: ___
+B: RR ___ SpO2 ___% on ___ — ___
+C: HR ___ BP ___/___ CRT ___ — ___
+D: GCS ___ BGL ___ Pain ___
+E: T ___ — ___
+Fluid balance / urine output: ___
+Drug chart reviewed: ___
+Results: ___
+
+Impression: ___
+
+Plan:
+1. ___
+2. ___
+Escalated to: ___ at ___ — advice: ___
+Review again at: ___ / call if: ___
+Handed over to day team: Y / N`},
+{id:'b-wr-isbar',cat:'ward',title:'Handover (ISBAR)',body:`HANDOVER — ISBAR
+I — Identify: (you) ___ ; ward/bed ___
+S — Situation: ___
+B — Background: admitted ___ with ___; relevant history ___; resus status ___
+A — Assessment: obs ___ EWS ___; current concerns ___
+R — Recommendation / jobs:
+  1. ___ (by ___)
+  2. ___
+  Review if: ___
+Outstanding results to chase: ___`},
+{id:'b-dc-full',cat:'discharge',title:'Discharge summary',body:`DISCHARGE SUMMARY
+Admission: ___   Discharge: ___   Service: ___   Consultant: ___
+Discharge destination: home / rest home / ___
+
+PRINCIPAL DIAGNOSIS
+___
+
+OTHER ACTIVE PROBLEMS THIS ADMISSION
+1. ___
+
+PRESENTATION
+___
+
+PROGRESS / CLINICAL COURSE
+___
+
+KEY INVESTIGATIONS
+___
+
+PROCEDURES
+___
+
+MEDICATION CHANGES
+Started: ___ (reason ___, duration ___)
+Stopped: ___ (reason ___)
+Changed: ___ (from ___ to ___, reason ___)
+Unchanged: see discharge medication list
+
+ALLERGIES / ADRs (new this admission?): ___
+
+FUNCTIONAL STATUS AT DISCHARGE
+Mobility: ___   Cognition: ___   Supports arranged: ___
+
+FOLLOW-UP
+Hospital: ___ clinic in ___ weeks (booked / to be booked)
+Pending results: ___ (responsible clinician ___)
+
+GP ACTIONS / REQUESTS
+1. ___ (e.g. repeat bloods in ___ days)
+2. ___
+
+INFORMATION GIVEN TO PATIENT / WHĀNAU
+___ ; return advice given: ___
+
+Completed by: ___ (PGY_)   Date: ___`},
+{id:'b-dc-short',cat:'discharge',title:'Short-stay discharge',body:`SHORT-STAY DISCHARGE
+Date: ___   Length of stay: ___   Consultant: ___
+
+Diagnosis: ___
+Summary: Presented with ___. Investigations ___. Treated with ___. Improved and safe for discharge.
+
+Medication changes: none / ___
+Follow-up: ___
+GP to: ___
+Return advice: return to ED / see GP if ___
+Completed by: ___`},
+{id:'b-dc-meds',cat:'discharge',title:'Medication changes block',body:`MEDICATION CHANGES ON DISCHARGE
+NEW
+- ___ ___mg ___ (indication ___; duration ___; monitoring ___)
+STOPPED
+- ___ (reason ___)
+DOSE CHANGED
+- ___ from ___ to ___ (reason ___)
+WITHHELD — GP to review restarting
+- ___ (restart when ___)
+Prescription: ___ days supplied / sent to community pharmacy
+Special Authority / Pharmac funding note: ___`}
+];
+// ---- Shared online database (Supabase). Fill these two in to go online. ----
+// The "publishable/anon" key is designed to sit in a public web page. NEVER put the service_role / secret key here.
+const SUPA_URL='';
+const SUPA_KEY='';
+// ---------------------------------------------------------------------------
+const LK='notebank-own-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const online=!!(SUPA_URL&&SUPA_KEY);
+let rows=[],cat='all',sel=null,dirty=false,msgT,ok=false;
+
+const api=(path,opt={})=>fetch(SUPA_URL.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json',...(opt.headers||{})}}).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===204?null:r.text().then(t=>t?JSON.parse(t):null)});
+
+const local={
+  load(){try{const own=JSON.parse(localStorage.getItem(LK)||'{}')||{};return [...Object.values(own),...B.filter(b=>!own[b.id])]}catch(e){return B.slice()}},
+  save(list){try{localStorage.setItem(LK,JSON.stringify(Object.fromEntries(list.map(t=>[t.id,t]))))}catch(e){}}
+};
+const db={
+  load:()=>api('templates?select=*&order=title.asc'),
+  save:t=>api('templates',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:t.id,title:t.title,cat:t.cat,body:t.body,updated_at:new Date().toISOString()})}),
+  del:id=>api('templates?id=eq.'+encodeURIComponent(id),{method:'DELETE'})
+};
+
+const find=id=>rows.find(t=>t.id===id);
+function status(m){$('#status').textContent=m;clearTimeout(msgT);msgT=setTimeout(()=>$('#status').textContent='',3500)}
+function mode(m){$('#saveMode').textContent=m}
+
+function renderCats(){
+  $('#cats').innerHTML=[['all','All'],...CATS].map(([k,v])=>`<button data-c="${k}" aria-pressed="${k===cat}">${v}</button>`).join('');
+  $('#cat').innerHTML=CATS.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+}
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase();
+  const order=Object.fromEntries(CATS.map(([k],i)=>[k,i]));
+  const items=rows.filter(t=>(cat==='all'||t.cat===cat)&&(!q||(t.title+' '+t.body).toLowerCase().includes(q)))
+    .sort((a,b)=>(order[a.cat]??9)-(order[b.cat]??9)||a.title.localeCompare(b.title));
+  const lab=Object.fromEntries(CATS);
+  $('#list').innerHTML=items.length?items.map(t=>`<li><button data-id="${esc(t.id)}" aria-current="${t.id===sel}"><b>${esc(t.title)}</b><small>${esc(lab[t.cat]||'Other')}</small></button></li>`).join(''):'<li class="note">No templates match.</li>';
+}
+function open(id){
+  const t=find(id)||rows[0];
+  if(!t){sel=null;$('#title').value='';$('#body').value='';renderList();return}
+  sel=t.id;dirty=false;
+  $('#title').value=t.title;$('#cat').value=t.cat;$('#body').value=t.body;
+  $('#confirm').classList.remove('show');
+  renderList();
+}
+function cur(){return{title:$('#title').value.trim()||'Untitled template',cat:$('#cat').value,body:$('#body').value}}
+const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+async function save(t){
+  const i=rows.findIndex(r=>r.id===t.id);if(i<0)rows.push(t);else rows[i]=t;
+  dirty=false;renderList();
+  if(!online){local.save(rows);status('Saved in this browser');return}
+  try{await db.save(t);status('Saved — everyone can see it')}catch(e){status('Could not save — check your connection and try again');dirty=true}
+}
+async function remove(id){
+  rows=rows.filter(r=>r.id!==id);
+  if(!online){local.save(rows);return}
+  try{await db.del(id)}catch(e){status('Could not delete — try again');refresh()}
+}
+async function refresh(){
+  if(!online)return;
+  try{
+    const data=await db.load();ok=true;
+    rows=data||[];mode('Shared online — changes are visible to everyone');
+    if(!dirty){if(sel&&find(sel))open(sel);else open(rows[0]?.id)}else renderList();
+  }catch(e){
+    if(!ok){rows=B.slice();open(rows[0].id)}
+    mode('Can’t reach the online database — showing starter templates');
+  }
+}
+
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderCats();$('#cat').value=find(sel)?.cat||'admission';renderList()});
+$('#q').addEventListener('input',renderList);
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(dirty&&!window.__ok){status('You have unsaved changes — Save first, or click again to discard');window.__ok=true;setTimeout(()=>window.__ok=false,4000);return}window.__ok=false;open(b.dataset.id)});
+['#title','#body','#cat'].forEach(s=>$(s).addEventListener('input',()=>dirty=true));
+$('#copyBtn').addEventListener('click',async()=>{
+  const txt=$('#body').value;
+  try{await navigator.clipboard.writeText(txt);status('Copied — paste into your notes')}
+  catch(e){$('#body').focus();$('#body').select();try{document.execCommand('copy');status('Copied')}catch(_){status('Text selected — press Ctrl/Cmd+C')}}
+});
+$('#saveBtn').addEventListener('click',()=>{if(!sel)return;save({id:sel,...cur()})});
+$('#dupBtn').addEventListener('click',async()=>{const id=newId();await save({id,...cur(),title:cur().title+' (copy)'});open(id)});
+$('#newBtn').addEventListener('click',async()=>{const id=newId();await save({id,title:'New template',cat:cat==='all'?'other':cat,body:''});open(id);$('#title').focus();$('#title').select()});
+$('#delBtn').addEventListener('click',()=>$('#confirm').classList.add('show'));
+$('#noDel').addEventListener('click',()=>$('#confirm').classList.remove('show'));
+$('#yesDel').addEventListener('click',async()=>{const id=sel;dirty=false;await remove(id);open(rows[0]?.id);status('Deleted')});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();$('#saveBtn').click()}});
+window.addEventListener('focus',()=>{if(!dirty)refresh()});
+setInterval(()=>{if(!dirty&&document.visibilityState==='visible')refresh()},30000);
+
+renderCats();
+if(online){mode('Connecting to the shared database…');rows=[];refresh()}
+else{rows=local.load();open(rows[0]?.id);mode('Saving in this browser only')}
+}
+</script>
+</body>
+</html>
